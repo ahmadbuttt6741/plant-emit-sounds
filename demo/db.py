@@ -58,27 +58,12 @@ def init_db():
         )
     """)
     
-    # Ensure 'botany' primary user/admin account exists with password 'nanstack'
-    nanstack_hash = generate_password_hash('nanstack')
-    
-    cursor.execute("SELECT id FROM users WHERE username = ? OR email = ?", ('botany', 'botany@nanstack.tech'))
-    botany_user = cursor.fetchone()
-    if not botany_user:
-        cursor.execute("""
-            INSERT INTO users (username, email, password_hash, full_name, role)
-            VALUES (?, ?, ?, ?, ?)
-        """, (
-            'botany',
-            'botany@nanstack.tech',
-            nanstack_hash,
-            'Botany Administrator',
-            'Lead Bio-Acoustic Scientist'
-        ))
-    else:
-        cursor.execute("UPDATE users SET password_hash = ? WHERE id = ?", (nanstack_hash, botany_user['id']))
+    # Remove legacy demo accounts so admin/admin123 is the sole credential login
+    cursor.execute("DELETE FROM users WHERE username IN ('botany', 'researcher')")
 
-    # Also update/seed 'admin' user with password 'nanstack'
-    cursor.execute("SELECT id FROM users WHERE email = ? OR username = ?", ('admin@nanstack.tech', 'admin'))
+    # Ensure primary 'admin' account exists with password 'admin123'
+    admin_hash = generate_password_hash('admin123')
+    cursor.execute("SELECT id FROM users WHERE username = ? OR email = ?", ('admin', 'admin@phytoecho.ai'))
     admin_user = cursor.fetchone()
     if not admin_user:
         cursor.execute("""
@@ -86,30 +71,24 @@ def init_db():
             VALUES (?, ?, ?, ?, ?)
         """, (
             'admin',
-            'admin@nanstack.tech',
-            nanstack_hash,
-            'Nanstack Administrator',
-            'Lead Bio-Acoustic Engineer'
+            'admin@phytoecho.ai',
+            admin_hash,
+            'CS Administrator',
+            'Department Of Computer Science'
         ))
     else:
-        cursor.execute("UPDATE users SET password_hash = ? WHERE id = ?", (nanstack_hash, admin_user['id']))
-        
-    # Also update/seed 'researcher' user with password 'nanstack'
-    cursor.execute("SELECT id FROM users WHERE email = ? OR username = ?", ('researcher@nanstack.tech', 'researcher'))
-    researcher_user = cursor.fetchone()
-    if not researcher_user:
         cursor.execute("""
-            INSERT INTO users (username, email, password_hash, full_name, role)
-            VALUES (?, ?, ?, ?, ?)
+            UPDATE users
+            SET username = ?, email = ?, password_hash = ?, full_name = ?, role = ?
+            WHERE id = ?
         """, (
-            'researcher',
-            'researcher@nanstack.tech',
-            nanstack_hash,
-            'Dr. Elena Vance',
-            'Plant Physiologist & Acoustic Researcher'
+            'admin',
+            'admin@phytoecho.ai',
+            admin_hash,
+            'CS Administrator',
+            'Department Of Computer Science',
+            admin_user['id']
         ))
-    else:
-        cursor.execute("UPDATE users SET password_hash = ? WHERE id = ?", (nanstack_hash, researcher_user['id']))
 
     conn.commit()
     conn.close()

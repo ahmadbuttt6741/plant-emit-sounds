@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Data Mining Lab — PhytoEcho | Department Of Computer Science, University Of Narowal</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              50: '#f0f5fa',
+              100: '#e1ecf7',
+              200: '#c5d8ed',
+              300: '#9bbfe0',
+              400: '#689ece',
+              500: '#3b7ebd',
+              600: '#2563a6',
+              700: '#1c4d85',
+              800: '#163963',
+              900: '#0f2440',
+              950: '#081424',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 10px 30px -5px rgba(15, 36, 64, 0.06), 0 4px 10px -2px rgba(15, 36, 64, 0.03)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    html, body {
+      overflow-x: hidden;
+      background-color: #f0f5fa;
+      color: #0f2440;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(28, 77, 133, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(28, 77, 133, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .stage-panel.hidden { display: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      header nav, .no-print, #stage-stepper-bar { display: none !important; }
+      .stage-panel.hidden { display: block !important; page-break-before: always; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-navy-100 selection:text-navy-900 grid-bg">
+
+  <!-- Soft Ambient Glow -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute -top-40 -left-40 w-[32rem] h-[32rem] bg-navy-200/35 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-40 w-[34rem] h-[34rem] bg-sky-100/50 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Top Application Bar (Matches Dashboard & Landing) -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-navy-200/90 px-3 sm:px-6 py-2.5 shadow-xs">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+
+      <!-- University Of Narowal / Department Of Computer Science -->
+      <div class="flex items-center min-w-0">
+        <a href="/dashboard" class="flex items-center gap-2.5 sm:gap-3 group cursor-pointer min-w-0">
+          <div class="h-10 sm:h-11 w-auto flex items-center justify-center shrink-0">
+            <img src="/static/images/uon_logo.png" alt="University Of Narowal Logo" class="h-10 sm:h-11 w-auto object-contain group-hover:scale-105 transition-transform drop-shadow-2xs">
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm sm:text-base tracking-tight text-navy-950 leading-tight truncate">Department Of Computer Science</div>
+            <div class="text-[10px] sm:text-[11px] text-navy-600 font-semibold tracking-wide leading-tight truncate">University Of Narowal</div>
+          </div>
+          <div class="hidden xl:flex items-center pl-3 ml-0.5 border-l border-navy-200">
+            <div class="text-left">
+              <div class="text-xs font-bold text-navy-900 leading-tight flex items-center gap-1.5">
+                <span>PhytoEcho</span>
+                <span class="text-[9px] px-1.5 py-0.5 rounded bg-navy-100 text-navy-700 font-mono font-semibold">Data Mining Lab</span>
+              </div>
+              <div class="text-[10px] text-navy-500 font-medium leading-tight">KDD &amp; CRISP-DM Analytics Suite</div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- View Switcher Nav -->
+      <nav class="hidden md:flex items-center p-1 rounded-xl bg-navy-100/90 border border-navy-200 text-xs gap-1">
+        <a href="/dashboard" class="px-3 py-1.5 rounded-lg font-semibold text-navy-700 hover:text-navy-950 hover:bg-white/70 transition-all flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"/></svg>
+          <span>Live Analyzer</span>
+        </a>
+        <a href="/data-mining" class="px-3 py-1.5 rounded-lg font-bold bg-white text-navy-950 shadow-xs border border-navy-200/80 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-navy-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Data Mining Lab</span>
+        </a>
+      </nav>
+
+      <!-- Actions & Sign Out -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="/dashboard" class="md:hidden px-2.5 py-1.5 rounded-xl bg-navy-100 border border-navy-200 text-navy-800 text-xs font-semibold">Analyzer</a>
+        <a href="/api/data-mining/export/csv" title="Download Feature Matrix CSV" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 text-navy-800 text-xs font-semibold transition-all">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>CSV</span>
+        </a>
+        <a href="/api/data-mining/export/json" title="Download Full JSON Report" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 text-navy-800 text-xs font-semibold transition-all">
+          <span>JSON</span>
+        </a>
+        <button onclick="window.print()" title="Print / Save Presentation PDF" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold transition-all cursor-pointer shadow-xs">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>PDF</span>
+        </button>
+        <a href="/logout" title="Sign Out" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-navy-50 hover:bg-rose-50 border border-navy-200 hover:border-rose-200 text-navy-700 hover:text-rose-600 text-xs font-semibold transition-all">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span class="hidden lg:inline">Sign Out</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 flex-1 w-full space-y-4">
+
+    <!-- Loading Banner -->
+    <div id="dm-loading" class="bg-white rounded-2xl border border-navy-200 p-8 text-center shadow-card">
+      <div class="inline-block w-8 h-8 border-4 border-navy-200 border-t-navy-700 rounded-full animate-spin mb-3"></div>
+      <div class="text-sm font-bold text-navy-900">Loading Data Mining &amp; KDD Analytics Report...</div>
+      <div class="text-xs text-navy-600 mt-1">Fetching verified metrics on the 6,000 × 22 bio-acoustic feature warehouse</div>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="dm-error" class="hidden bg-rose-50 rounded-2xl border border-rose-300 p-5 text-rose-900 text-sm"></div>
+
+    <!-- Loaded Content Wrapper -->
+    <div id="dm-content" class="hidden space-y-4">
+
+      <!-- Presentation Stage Stepper Bar -->
+      <div id="stage-stepper-bar" class="bg-white/95 backdrop-blur-md rounded-2xl border border-navy-200 p-2.5 sm:p-3 shadow-card space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2.5 py-0.5 rounded-full bg-navy-800 text-white text-[10px] font-bold uppercase tracking-wider font-mono" id="stage-counter">Stage 1 / 7</span>
+            <span class="text-xs font-bold text-navy-950 truncate" id="stage-heading-inline">KDD Pipeline &amp; Data Overview</span>
+            <span class="hidden lg:inline text-[11px] text-navy-500 font-mono">• Use &larr; / &rarr; arrow keys to present</span>
+          </div>
+          <div class="flex items-center gap-1.5 no-print">
+            <button onclick="stepStage(-1)" id="btn-prev" class="px-3 py-1 rounded-lg bg-navy-50 hover:bg-navy-100 border border-navy-200 text-navy-800 text-xs font-semibold cursor-pointer disabled:opacity-40">&larr; Prev</button>
+            <button onclick="stepStage(1)" id="btn-next" class="px-3 py-1 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold cursor-pointer disabled:opacity-40">Next &rarr;</button>
+          </div>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="stage-tabs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- STAGE 1: KDD PIPELINE & DATA OVERVIEW                             -->
+      <!-- ================================================================= -->
+      <section id="stage-0" class="stage-panel space-y-4">
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 sm:p-6 shadow-card">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-2 max-w-3xl">
+              <div class="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-navy-800 bg-navy-100 px-3 py-1 rounded-full border border-navy-200">
+                <span>CRISP-DM / KDD Process</span>
+                <span class="text-navy-400">•</span>
+                <span>Plant Bio-Acoustic Data Mining</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-navy-950 tracking-tight">
+                Discovering Plant Stress Patterns from Acoustic Emissions
+              </h1>
+              <p class="text-xs sm:text-sm text-navy-700 leading-relaxed">
+                Complete end-to-end Data Mining pipeline transforming raw botanical stem recordings into a structured <strong>6,000 × 22</strong> numeric warehouse—applying preprocessing, correlation analysis, PCA, 6 supervised classifiers, K-Means &amp; hierarchical clustering, Apriori association rules, and Isolation Forest anomaly detection.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 shrink-0 w-full lg:w-72" id="overview-kpis"></div>
+          </div>
+
+          <!-- Visual KDD Flow -->
+          <div class="mt-5 pt-5 border-t border-navy-100">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-navy-600 mb-3">Knowledge Discovery in Databases (KDD) Architecture</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center">
+              <button onclick="goToStage(0)" class="p-2.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 cursor-pointer transition-all">
+                <div class="text-[10px] font-mono font-bold text-navy-500">01</div>
+                <div class="text-xs font-bold text-navy-950 mt-0.5">Selection</div>
+                <div class="text-[10px] text-navy-600">21,075 Voices</div>
+              </button>
+              <button onclick="goToStage(1)" class="p-2.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 cursor-pointer transition-all">
+                <div class="text-[10px] font-mono font-bold text-navy-500">02</div>
+                <div class="text-xs font-bold text-navy-950 mt-0.5">Preprocessing</div>
+                <div class="text-[10px] text-navy-600">Clean &amp; Scale</div>
+              </button>
+              <button onclick="goToStage(2)" class="p-2.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 cursor-pointer transition-all">
+                <div class="text-[10px] font-mono font-bold text-navy-500">03</div>
+                <div class="text-xs font-bold text-navy-950 mt-0.5">Reduction</div>
+                <div class="text-[10px] text-navy-600">PCA &amp; Select</div>
+              </button>
+              <button onclick="goToStage(3)" class="p-2.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 cursor-pointer transition-all">
+                <div class="text-[10px] font-mono font-bold text-navy-500">04</div>
+                <div class="text-xs font-bold text-navy-950 mt-0.5">Classification</div>
+                <div class="text-[10px] text-navy-600">6 Models + Rules</div>
+              </button>
+              <button onclick="goToStage(4)" class="p-2.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 cursor-pointer transition-all">
+                <div class="text-[10px] font-mono font-bold text-navy-500">05</div>
+                <div class="text-xs font-bold text-navy-950 mt-0.5">Clustering</div>
+                <div class="text-[10px] text-navy-600">K-Means &amp; Ward</div>
+              </button>
+              <button onclick="goToStage(5)" class="p-2.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 cursor-pointer transition-all">
+                <div class="text-[10px] font-mono font-bold text-navy-500">06</div>
+                <div class="text-xs font-bold text-navy-950 mt-0.5">Assoc. Rules</div>
+                <div class="text-[10px] text-navy-600">Apriori Mining</div>
+              </button>
+              <button onclick="goToStage(6)" class="p-2.5 rounded-xl bg-navy-50 hover:bg-navy-100 border border-navy-200 cursor-pointer transition-all">
+                <div class="text-[10px] font-mono font-bold text-navy-500">07</div>
+                <div class="text-xs font-bold text-navy-950 mt-0.5">Anomalies</div>
+                <div class="text-[10px] text-navy-600">Isolation Forest</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Class Distribution -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-1">
+            <h3 class="text-sm font-bold text-navy-950">Target Class Balance</h3>
+            <p class="text-[11px] text-navy-600 mb-3">Exact record distribution across 5 plant health states</p>
+            <div class="h-52"><canvas id="chart-class-dist"></canvas></div>
+          </div>
+
+          <!-- Feature Domain Breakdown -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-1">
+            <h3 class="text-sm font-bold text-navy-950">22 Extracted Features by Domain</h3>
+            <p class="text-[11px] text-navy-600 mb-3">Signal descriptors forming the mining schema</p>
+            <div id="domain-breakdown-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Data Quality Audit -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-1">
+            <h3 class="text-sm font-bold text-navy-950">Data Quality Audit</h3>
+            <p class="text-[11px] text-navy-600 mb-3">Automated verification on 132,000 numeric cells</p>
+            <div id="quality-audit-grid" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Preprocessing Pipeline Checklist -->
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card">
+          <h3 class="text-sm font-bold text-navy-950 mb-3">End-to-End Preprocessing &amp; Transformation Checklist</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="preprocessing-steps-grid"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STAGE 2: PREPROCESSING, EDA & DATA EXPLORER                       -->
+      <!-- ================================================================= -->
+      <section id="stage-1" class="stage-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Feature Class-Wise Profile -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-navy-950">Class-Wise Feature Mean</h3>
+                <p class="text-[11px] text-navy-600">Select a descriptor to compare across plant states</p>
+              </div>
+              <select id="eda-feature-select" onchange="renderEdaFeatureChart()" class="px-2.5 py-1.5 rounded-lg bg-navy-50 border border-navy-200 text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-400/40"></select>
+            </div>
+            <div class="h-56"><canvas id="chart-eda-feature"></canvas></div>
+          </div>
+
+          <!-- Normalization & Standardization Preview -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-navy-950">Data Transformation Preview</h3>
+                <p class="text-[11px] text-navy-600">Compare Raw values vs Z-Score Standardization vs Min-Max [0, 1] Scaling</p>
+              </div>
+              <div class="flex gap-1 p-1 bg-navy-100 rounded-lg border border-navy-200 text-xs" id="scaling-toggle">
+                <button onclick="setScalingMode('raw', this)" class="scale-btn px-2.5 py-1 rounded-md bg-white text-navy-950 font-bold shadow-xs cursor-pointer">Raw</button>
+                <button onclick="setScalingMode('zscore', this)" class="scale-btn px-2.5 py-1 rounded-md text-navy-700 font-semibold cursor-pointer">Z-Score</button>
+                <button onclick="setScalingMode('minmax', this)" class="scale-btn px-2.5 py-1 rounded-md text-navy-700 font-semibold cursor-pointer">Min-Max</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px] font-mono border-collapse" id="scaling-table"></table>
+            </div>
+            <div class="p-3 rounded-xl bg-navy-50 border border-navy-200 text-[11px] text-navy-700">
+              <strong>Data Mining Insight:</strong> Acoustic descriptors span 5 orders of magnitude (e.g., <code class="font-mono text-navy-900">rms_energy ~ 0.05</code> vs <code class="font-mono text-navy-900">spectral_centroid ~ 4,000 Hz</code>). Distance-based algorithms (KNN, K-Means, SVM, PCA) require Z-score scaling inside CV folds to avoid scale dominance and data leakage.
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete 22-Feature Descriptive Stats Table -->
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-navy-950">Descriptive Statistics &amp; Outlier Audit (All 22 Attributes)</h3>
+              <p class="text-[11px] text-navy-600" id="outlier-summary-line">IQR (1.5×IQR fence) and Z-score (|z| &gt; 3) outlier counts computed across 6,000 records</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-[11px] font-mono border-collapse whitespace-nowrap" id="stats-table"></table>
+          </div>
+        </div>
+
+        <!-- Stratified Dataset Explorer -->
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-navy-950">Dataset Explorer (Stratified 50-Record Sample)</h3>
+              <p class="text-[11px] text-navy-600">Preview real structured rows extracted from plant audio signals</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="explorer-class-filter" onchange="renderExplorerTable()" class="px-2.5 py-1.5 rounded-lg bg-navy-50 border border-navy-200 text-xs font-semibold text-navy-900">
+                <option value="ALL">All Classes (50)</option>
+                <option value="Healthy">Healthy (10)</option>
+                <option value="Drought">Drought (10)</option>
+                <option value="Heat">Heat (10)</option>
+                <option value="Pest">Pest (10)</option>
+                <option value="Injury">Injury (10)</option>
+              </select>
+              <a href="/api/data-mining/export/csv" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold">Download CSV</a>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-[10px] font-mono border-collapse whitespace-nowrap" id="explorer-table"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STAGE 3: FEATURE SELECTION, CORRELATION & PCA                     -->
+      <!-- ================================================================= -->
+      <section id="stage-2" class="stage-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- 22x22 Correlation Matrix Heatmap -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-7 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-navy-950">22×22 Pearson Correlation Matrix</h3>
+                <p class="text-[11px] text-navy-600" id="corr-collinear-note">Hover over any cell to inspect exact correlation coefficient (r)</p>
+              </div>
+              <div id="corr-tooltip" class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-[11px] font-mono min-h-[26px]">Hover cell to inspect</div>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <div class="relative inline-block min-w-[440px]">
+                <canvas id="chart-corr-matrix" class="block cursor-crosshair rounded-lg border border-navy-200"></canvas>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-mono text-navy-600">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600 inline-block"></span> -1.0 (Negative)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-navy-200 inline-block"></span> 0.0 (Uncorrelated)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-navy-800 inline-block"></span> +1.0 (Positive)</span>
+            </div>
+          </div>
+
+          <!-- Top Correlated Pairs -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-5 space-y-3">
+            <h3 class="text-sm font-bold text-navy-950">Redundancy &amp; Strongest Correlations</h3>
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-navy-700">Top Positive Pairs (Collinear)</div>
+              <div id="corr-pos-list" class="space-y-1.5 text-[11px] font-mono"></div>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-navy-100">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Top Negative Pairs (Inverse)</div>
+              <div id="corr-neg-list" class="space-y-1.5 text-[11px] font-mono"></div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+              <strong>Key Redundancy Finding:</strong> <code class="font-mono">click_count</code> and <code class="font-mono">clicks_per_sec</code> have <strong>r = 1.000</strong> because all windows are standardized to 5.0 seconds. This directly explains why Gaussian Naive Bayes drops to 61.0% (violated feature independence!).
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature Selection Comparison -->
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-navy-950">Multi-Method Feature Selection Comparison</h3>
+            <p class="text-[11px] text-navy-600">Cross-checking Random Forest Gini Importance, ANOVA F-Score (Filter), and Mutual Information (Information Gain)</p>
+          </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-[11px] font-mono border-collapse whitespace-nowrap" id="feature-selection-table"></table>
+          </div>
+        </div>
+
+        <!-- PCA Scree Plot & Loadings -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-7 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-navy-950">PCA Scree Plot &amp; Cumulative Variance</h3>
+                <p class="text-[11px] text-navy-600" id="pca-summary-subtitle">Dimensionality reduction from 22 attributes</p>
+              </div>
+              <div class="flex gap-1.5 text-[10px] font-mono" id="pca-badges"></div>
+            </div>
+            <div class="h-60"><canvas id="chart-pca-scree"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-5 space-y-3">
+            <h3 class="text-sm font-bold text-navy-950">Principal Component Loadings</h3>
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-navy-700">PC1 Dominant Drivers</div>
+              <div id="pca-pc1-loadings" class="space-y-1.5 text-[11px] font-mono"></div>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-navy-100">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-700">PC2 Dominant Drivers</div>
+              <div id="pca-pc2-loadings" class="space-y-1.5 text-[11px] font-mono"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STAGE 4: CLASSIFICATION BENCHMARK, ROC & CART RULES               -->
+      <!-- ================================================================= -->
+      <section id="stage-3" class="stage-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Model Comparison Bar Chart -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-7 space-y-2.5">
+            <h3 class="text-sm font-bold text-navy-950">6-Model Classification Benchmark (Stratified 5-Fold CV)</h3>
+            <p class="text-[11px] text-navy-600">Fair apples-to-apples evaluation on identical folds of the 6,000 × 22 matrix</p>
+            <div class="h-64"><canvas id="chart-model-compare"></canvas></div>
+          </div>
+
+          <!-- One-vs-Rest ROC Curves -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-5 space-y-2.5">
+            <h3 class="text-sm font-bold text-navy-950">One-vs-Rest ROC Curves (Deployed RF)</h3>
+            <p class="text-[11px] text-navy-600">Out-of-fold True Positive vs False Positive Rate with AUC</p>
+            <div class="h-56"><canvas id="chart-roc"></canvas></div>
+            <div class="flex flex-wrap gap-1.5 text-[10px] font-mono" id="roc-auc-legend"></div>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card space-y-3">
+          <h3 class="text-sm font-bold text-navy-950">Detailed Classifier Metrics Table (Click any row to inspect matrix)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs font-mono border-collapse whitespace-nowrap" id="models-table"></table>
+          </div>
+        </div>
+
+        <!-- Interactive Model Deep-Dive: Confusion Matrix + Per-Class Metrics -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-navy-950" id="cm-title">Confusion Matrix (5×5)</h3>
+                <p class="text-[11px] text-navy-600">Rows = Ground Truth, Columns = Predicted Class</p>
+              </div>
+              <span id="cm-acc-badge" class="px-2.5 py-1 rounded-full bg-navy-100 text-navy-900 font-mono text-xs font-bold border border-navy-200"></span>
+            </div>
+            <div class="overflow-x-auto" id="cm-container"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-6 space-y-3">
+            <h3 class="text-sm font-bold text-navy-950">Per-Class Precision, Recall &amp; F1-Score</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs font-mono border-collapse" id="per-class-table"></table>
+            </div>
+            <div class="pt-2 border-t border-navy-100">
+              <div class="text-[11px] font-bold text-navy-700 mb-1.5">5-Fold Accuracy Stability</div>
+              <div class="grid grid-cols-5 gap-1.5 text-center font-mono text-[11px]" id="fold-scores-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interpretable Decision Tree IF-THEN Rules -->
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-navy-950">Interpretable Decision Tree Classification Rules (CART, Depth=4)</h3>
+              <p class="text-[11px] text-navy-600" id="cart-subtitle">Human-readable IF–THEN rules mined directly from bio-acoustic descriptors</p>
+            </div>
+            <button onclick="document.getElementById('raw-tree-box').classList.toggle('hidden')" class="px-3 py-1 rounded-lg bg-navy-50 hover:bg-navy-100 border border-navy-200 text-xs font-semibold text-navy-800 cursor-pointer">Toggle Raw Tree Text</button>
+          </div>
+          <div id="cart-rules-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          <pre id="raw-tree-box" class="hidden p-4 rounded-xl bg-navy-950 text-sky-100 text-[11px] font-mono overflow-x-auto leading-relaxed"></pre>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STAGE 5: UNSUPERVISED CLUSTERING                                  -->
+      <!-- ================================================================= -->
+      <section id="stage-4" class="stage-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Elbow & Silhouette -->
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-6 space-y-2.5">
+            <h3 class="text-sm font-bold text-navy-950">K-Means Elbow Method (Inertia / SSE)</h3>
+            <p class="text-[11px] text-navy-600">Within-cluster sum of squares across k = 2..8</p>
+            <div class="h-56"><canvas id="chart-elbow"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-6 space-y-2.5">
+            <h3 class="text-sm font-bold text-navy-950">Silhouette Score &amp; Davies-Bouldin Index</h3>
+            <p class="text-[11px] text-navy-600">Higher Silhouette (→1) = tighter separation; Lower DBI = better compactness</p>
+            <div class="h-56"><canvas id="chart-silhouette"></canvas></div>
+          </div>
+        </div>
+
+        <!-- K-Means vs Hierarchical Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="clustering-compare-cards"></div>
+
+        <!-- Interactive 2D PCA Scatter Toggle -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-navy-950">2D PCA Feature Space Projection (n=750 Stratified)</h3>
+                <p class="text-[11px] text-navy-600">Compare ground-truth plant classes vs unsupervised K-Means clusters vs anomalies</p>
+              </div>
+              <div class="flex gap-1 p-1 bg-navy-100 rounded-lg border border-navy-200 text-xs">
+                <button onclick="setScatterMode('cls', this)" class="scat-btn px-2.5 py-1 rounded-md bg-white text-navy-950 font-bold shadow-xs cursor-pointer">True Class</button>
+                <button onclick="setScatterMode('cluster', this)" class="scat-btn px-2.5 py-1 rounded-md text-navy-700 font-semibold cursor-pointer">K-Means</button>
+                <button onclick="setScatterMode('anom', this)" class="scat-btn px-2.5 py-1 rounded-md text-navy-700 font-semibold cursor-pointer">Anomalies</button>
+              </div>
+            </div>
+            <div class="h-72"><canvas id="chart-pca-scatter"></canvas></div>
+            <div class="flex flex-wrap gap-2 text-[11px] font-mono" id="scatter-legend"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-5 space-y-3">
+            <h3 class="text-sm font-bold text-navy-950">Cluster vs True Class Contingency (k=5)</h3>
+            <p class="text-[11px] text-navy-600">Alignment of unsupervised clusters with known botanical labels</p>
+            <div class="overflow-x-auto" id="contingency-container"></div>
+            <div class="pt-2 border-t border-navy-100">
+              <div class="text-[11px] font-bold text-navy-700 mb-2">Centroid Acoustic Profiles (Z-Score)</div>
+              <div id="cluster-profiles-list" class="space-y-2 text-[11px]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STAGE 6: ASSOCIATION RULE MINING (APRIORI)                        -->
+      <!-- ================================================================= -->
+      <section id="stage-5" class="stage-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-navy-950">Apriori Association Rule Mining</h3>
+              <p class="text-xs text-navy-600" id="apriori-subtitle">Market-basket style pattern mining on discretized bio-acoustic attributes</p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center font-mono text-xs shrink-0" id="apriori-kpis"></div>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-navy-100 text-xs">
+            <div class="flex gap-1 p-1 bg-navy-100 rounded-lg border border-navy-200">
+              <button onclick="setRuleMode('class', this)" class="rule-btn px-3 py-1 rounded-md bg-white text-navy-950 font-bold shadow-xs cursor-pointer">Acoustic &rarr; Plant State</button>
+              <button onclick="setRuleMode('feature', this)" class="rule-btn px-3 py-1 rounded-md text-navy-700 font-semibold cursor-pointer">Feature &rarr; Feature</button>
+            </div>
+            <select id="rule-class-filter" onchange="renderAprioriTable()" class="px-2.5 py-1.5 rounded-lg bg-navy-50 border border-navy-200 font-semibold text-navy-900">
+              <option value="ALL">All Consequences</option>
+              <option value="Class=Heat">Class=Heat</option>
+              <option value="Class=Pest">Class=Pest</option>
+              <option value="Class=Healthy">Class=Healthy</option>
+              <option value="Class=Drought">Class=Drought</option>
+              <option value="Class=Injury">Class=Injury</option>
+            </select>
+            <label class="flex items-center gap-2 font-mono text-navy-700">
+              <span>Min Lift: <strong id="min-lift-val">1.25</strong></span>
+              <input type="range" id="min-lift-slider" min="1.25" max="4.8" step="0.25" value="1.25" oninput="document.getElementById('min-lift-val').textContent=parseFloat(this.value).toFixed(2); renderAprioriTable();" class="accent-navy-700">
+            </label>
+          </div>
+
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-xs font-mono border-collapse" id="apriori-table"></table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-4 space-y-2">
+            <h3 class="text-sm font-bold text-navy-950">Frequent Itemset Funnel</h3>
+            <p class="text-[11px] text-navy-600">Level-wise Apriori pruning (L1 &rarr; L2 &rarr; L3)</p>
+            <div id="itemset-funnel" class="space-y-2 pt-2"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-8 space-y-2">
+            <h3 class="text-sm font-bold text-navy-950">Attribute Discretization (Quantile Binning)</h3>
+            <p class="text-[11px] text-navy-600">Continuous descriptors binned into Low / Med / High (redunant <code class="font-mono">clicks_per_sec</code> dropped, r=1.0 with <code class="font-mono">click_count</code>)</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px] font-mono border-collapse" id="binning-table"></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STAGE 7: ANOMALY & OUTLIER DETECTION                              -->
+      <!-- ================================================================= -->
+      <section id="stage-6" class="stage-panel hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3" id="anom-kpis"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-7 space-y-2.5">
+            <h3 class="text-sm font-bold text-navy-950">Isolation Forest Anomaly Score Distribution</h3>
+            <p class="text-[11px] text-navy-600">Scores &lt; 0 (coral bars) flagged as statistical outliers in 22-D acoustic space</p>
+            <div class="h-60"><canvas id="chart-anom-hist"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card lg:col-span-5 space-y-2.5">
+            <h3 class="text-sm font-bold text-navy-950">Anomaly Rate by Plant Health Class</h3>
+            <p class="text-[11px] text-navy-600">Physical stem shock spikes account for the vast majority of extreme acoustic outliers</p>
+            <div class="h-60"><canvas id="chart-anom-class"></canvas></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-navy-200 p-5 shadow-card space-y-3">
+          <h3 class="text-sm font-bold text-navy-950">Top 15 Most Extreme Acoustic Anomalies &amp; Z-Score Drivers</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs font-mono border-collapse" id="top-anoms-table"></table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Clean Light-Mode App Footer (Company Name Once, No Link) -->
+  <footer class="relative z-10 border-t border-navy-200 bg-white/95 backdrop-blur-md px-4 sm:px-6 py-5 text-navy-600">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 text-center md:text-left">
+        <div class="w-8 h-8 rounded-xl bg-navy-100 border border-navy-200 flex items-center justify-center text-navy-800 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-navy-950">PhytoEcho — Plant Bio-Acoustic Data Mining Lab</div>
+          <div class="text-[11px] text-navy-600">CRISP-DM / KDD Analytics &amp; Stress Diagnostics</div>
+        </div>
+      </div>
+
+      <div class="flex items-center font-mono text-xs">
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-navy-50 border border-navy-200 text-navy-700 shadow-2xs">
+          <span>Developed by</span>
+          <span class="font-bold text-navy-950">Nanstack</span>
+        </div>
+      </div>
+
+      <div class="text-xs text-navy-600 text-center md:text-right font-medium">
+        <div>Department Of Computer Science &copy; 2026</div>
+        <div class="text-[11px] text-navy-700 font-semibold">KDD Analytics Suite</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STAGES = [
+      { id: 0, short: '1. Overview', title: 'KDD Pipeline & Data Overview' },
+      { id: 1, short: '2. EDA & Prep', title: 'Preprocessing, EDA & Data Explorer' },
+      { id: 2, short: '3. PCA & Corr', title: 'Correlation, Feature Selection & PCA' },
+      { id: 3, short: '4. Classification', title: '6-Model Benchmark, ROC & CART Rules' },
+      { id: 4, short: '5. Clustering', title: 'K-Means & Hierarchical Clustering' },
+      { id: 5, short: '6. Apriori Rules', title: 'Association Rule Mining (Apriori)' },
+      { id: 6, short: '7. Anomalies', title: 'Isolation Forest Anomaly Detection' },
+    ];
+
+    const CLASS_COLORS = ['#059669', '#d97706', '#ea580c', '#e11d48', '#7c3aed'];
+    const CLUSTER_COLORS = ['#1c4d85', '#059669', '#d97706', '#e11d48', '#7c3aed'];
+
+    let DM = null;
+    let currentStage = 0;
+    let scalingMode = 'raw';
+    let selectedModelIdx = 0;
+    let scatterMode = 'cls';
+    let ruleMode = 'class';
+
+    function setupCanvas(canvas) {
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(240, parent.clientWidth);
+      const h = Math.max(160, parent.clientHeight);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function buildTabs() {
+      const el = document.getElementById('stage-tabs');
+      el.innerHTML = STAGES.map((s, i) => `
+        <button onclick="goToStage(${i})" data-stage-tab="${i}"
+          class="stage-tab px-3 py-1.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
+            i === currentStage
+              ? 'bg-navy-800 text-white font-bold border-navy-900 shadow-xs'
+              : 'bg-navy-50 text-navy-700 hover:bg-navy-100 border-navy-200 font-semibold'
+          }">${s.short}</button>
+      `).join('');
+    }
+
+    function goToStage(idx) {
+      idx = Math.max(0, Math.min(STAGES.length - 1, idx));
+      currentStage = idx;
+      STAGES.forEach((s, i) => {
+        document.getElementById(`stage-${i}`).classList.toggle('hidden', i !== idx);
+      });
+      document.getElementById('stage-counter').textContent = `Stage ${idx + 1} / ${STAGES.length}`;
+      document.getElementById('stage-heading-inline').textContent = STAGES[idx].title;
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').disabled = idx === STAGES.length - 1;
+      buildTabs();
+      // Re-render visible canvases so dimensions are exact
+      requestAnimationFrame(() => renderStageCharts(idx));
+    }
+
+    function stepStage(delta) { goToStage(currentStage + delta); }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') stepStage(1);
+      if (e.key === 'ArrowLeft') stepStage(-1);
+    });
+
+    function renderBarChart(canvasId, labels, values, colors, suffix = '', maxValOverride = null) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const padL = 42, padR = 14, padT = 22, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxVal = maxValOverride !== null ? maxValOverride : Math.max(...values, 1e-6) * 1.15;
+
+      // Grid lines
+      ctx.strokeStyle = '#e1ecf7';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#475569';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + plotH - (plotH * g / 4);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        const lv = (maxVal * g / 4);
+        ctx.fillText(lv >= 100 ? Math.round(lv) : (lv >= 10 ? lv.toFixed(0) : lv.toFixed(2)), padL - 6, y + 3);
+      }
+
+      const n = labels.length;
+      const slot = plotW / n;
+      const barW = Math.min(48, slot * 0.62);
+      ctx.textAlign = 'center';
+      values.forEach((v, i) => {
+        const x = padL + i * slot + (slot - barW) / 2;
+        const bh = Math.max(2, (v / maxVal) * plotH);
+        const y = padT + plotH - bh;
+        ctx.fillStyle = Array.isArray(colors) ? colors[i % colors.length] : colors;
+        ctx.beginPath();
+        if (ctx.roundRect) { ctx.roundRect(x, y, barW, bh, [5, 5, 0, 0]); ctx.fill(); }
+        else ctx.fillRect(x, y, barW, bh);
+
+        ctx.fillStyle = '#081424';
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        const txt = (v >= 100 ? Math.round(v) : (Number.isInteger(v) ? v : v.toFixed(1))) + suffix;
+        ctx.fillText(txt, x + barW / 2, y - 5);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '10px "Plus Jakarta Sans", sans-serif';
+        const lbl = labels[i].length > 11 ? labels[i].slice(0, 10) + '…' : labels[i];
+        ctx.fillText(lbl, x + barW / 2, h - 14);
+      });
+    }
+
+    function renderLineChart(canvasId, labels, seriesList, ySuffix = '', yMinOverride = null, yMaxOverride = null) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const padL = 48, padR = 16, padT = 18, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const allVals = seriesList.flatMap(s => s.values);
+      const yMin = yMinOverride !== null ? yMinOverride : Math.min(...allVals) * 0.92;
+      const yMax = yMaxOverride !== null ? yMaxOverride : Math.max(...allVals) * 1.08;
+      const span = Math.max(1e-6, yMax - yMin);
+
+      ctx.strokeStyle = '#e1ecf7';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#475569';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + plotH - (plotH * g / 4);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        const val = yMin + span * (g / 4);
+        ctx.fillText((val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val.toFixed(val < 2 ? 2 : 0)) + ySuffix, padL - 6, y + 3);
+      }
+
+      const n = labels.length;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#334155';
+      labels.forEach((lbl, i) => {
+        if (n > 12 && i % 2 !== 0 && i !== n - 1) return;
+        const x = padL + (i / Math.max(1, n - 1)) * plotW;
+        ctx.fillText(lbl, x, h - 10);
+      });
+
+      seriesList.forEach(s => {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        s.values.forEach((v, i) => {
+          const x = padL + (i / Math.max(1, n - 1)) * plotW;
+          const y = padT + plotH - ((v - yMin) / span) * plotH;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        s.values.forEach((v, i) => {
+          const x = padL + (i / Math.max(1, n - 1)) * plotW;
+          const y = padT + plotH - ((v - yMin) / span) * plotH;
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.stroke();
+        });
+      });
+    }
+
+    function renderOverview() {
+      const ov = DM.overview;
+      const best = DM.classification.models[0];
+      document.getElementById('overview-kpis').innerHTML = [
+        { k: 'Project Voices', v: DM.meta.total_project_voices.toLocaleString(), s: `${DM.meta.curated_dataset_samples.toLocaleString()} curated` },
+        { k: 'Mining Matrix', v: `${ov.total_records.toLocaleString()}×${ov.total_features}`, s: 'Balanced tabular' },
+        { k: 'Deployed RF CV', v: `${best.cv_accuracy}%`, s: `±${best.cv_std}% (5-Fold)` },
+        { k: 'Data Quality', v: `${ov.data_quality_score}%`, s: '0 NaN • 0 Dup' },
+      ].map(x => `
+        <div class="p-3 rounded-xl bg-navy-50 border border-navy-200 text-center">
+          <div class="text-[9px] uppercase font-bold text-navy-600 tracking-wider">${x.k}</div>
+          <div class="text-lg font-extrabold text-navy-950 font-mono mt-0.5">${x.v}</div>
+          <div class="text-[10px] text-navy-500 font-mono">${x.s}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('domain-breakdown-list').innerHTML = ov.domain_breakdown.map(d => {
+        const pct = (d.count / ov.total_features * 100).toFixed(0);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs"><span class="font-semibold text-navy-900">${d.domain}</span><span class="font-mono text-navy-700">${d.count} features (${pct}%)</span></div>
+            <div class="w-full h-2 rounded-full bg-navy-100 overflow-hidden"><div class="h-full bg-navy-700 rounded-full" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('quality-audit-grid').innerHTML = [
+        ['Total Numeric Cells', (ov.total_records * ov.total_features).toLocaleString(), 'ok'],
+        ['Missing Values (NaN)', ov.missing_values, ov.missing_values === 0 ? 'ok' : 'warn'],
+        ['Infinite Values (Inf)', ov.infinite_values, ov.infinite_values === 0 ? 'ok' : 'warn'],
+        ['Duplicate Rows', ov.duplicate_rows, ov.duplicate_rows === 0 ? 'ok' : 'warn'],
+        ['Zero-Variance Features', ov.zero_variance_features.length, ov.zero_variance_features.length === 0 ? 'ok' : 'warn'],
+        ['Class Balance', ov.is_balanced ? 'Perfect (20% each)' : 'Imbalanced', 'ok'],
+        ['In-Memory Matrix Size', `${ov.matrix_size_kb} KB`, 'ok'],
+      ].map(([k, v, st]) => `
+        <div class="flex items-center justify-between p-2 rounded-lg bg-navy-50 border border-navy-100">
+          <span class="text-navy-700 font-medium">${k}</span>
+          <span class="font-mono font-bold ${st === 'ok' ? 'text-emerald-700' : 'text-amber-700'}">${v}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('preprocessing-steps-grid').innerHTML = ov.preprocessing_steps.map(p => `
+        <div class="p-3 rounded-xl bg-navy-50/80 border border-navy-200 flex items-start gap-2.5">
+          <div class="w-6 h-6 rounded-lg bg-navy-800 text-white font-mono font-bold text-[11px] flex items-center justify-center shrink-0">${p.step}</div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-navy-950">${p.name}</div>
+            <div class="text-[11px] text-navy-600 mt-0.5 leading-snug">${p.detail}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function populateEdaControls() {
+      const sel = document.getElementById('eda-feature-select');
+      sel.innerHTML = DM.descriptive_stats.features.map((f, i) => `<option value="${i}" ${f.name === 'burst_temporal_ratio' ? 'selected' : ''}>${f.label}</option>`).join('');
+      document.getElementById('outlier-summary-line').textContent =
+        `Total IQR outlier cells: ${DM.descriptive_stats.total_iqr_outlier_cells.toLocaleString()} • Total Z-score (|z|>3) outlier cells: ${DM.descriptive_stats.total_z_outlier_cells.toLocaleString()} across 132,000 cells`;
+
+      // Descriptive stats table
+      document.getElementById('stats-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200 sticky top-0">
+            <th class="p-2 text-left">Attribute</th>
+            <th class="p-2 text-left">Domain</th>
+            <th class="p-2 text-right">Mean</th>
+            <th class="p-2 text-right">Std</th>
+            <th class="p-2 text-right">Min</th>
+            <th class="p-2 text-right">Q1</th>
+            <th class="p-2 text-right">Median</th>
+            <th class="p-2 text-right">Q3</th>
+            <th class="p-2 text-right">Max</th>
+            <th class="p-2 text-right">Skew</th>
+            <th class="p-2 text-right">IQR Out</th>
+            <th class="p-2 text-right">Z&gt;3 Out</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${DM.descriptive_stats.features.map(f => `
+            <tr class="hover:bg-navy-50/70">
+              <td class="p-2 font-semibold text-navy-950">${f.label}</td>
+              <td class="p-2 text-navy-600">${f.domain}</td>
+              <td class="p-2 text-right">${f.mean}</td>
+              <td class="p-2 text-right">${f.std}</td>
+              <td class="p-2 text-right text-navy-600">${f.min}</td>
+              <td class="p-2 text-right text-navy-600">${f.q1}</td>
+              <td class="p-2 text-right font-semibold">${f.median}</td>
+              <td class="p-2 text-right text-navy-600">${f.q3}</td>
+              <td class="p-2 text-right text-navy-600">${f.max}</td>
+              <td class="p-2 text-right ${Math.abs(f.skewness) > 2 ? 'text-amber-700 font-bold' : ''}">${f.skewness}</td>
+              <td class="p-2 text-right">${f.iqr_outliers} <span class="text-navy-400">(${f.iqr_outlier_pct}%)</span></td>
+              <td class="p-2 text-right">${f.z_outliers} <span class="text-navy-400">(${f.z_outlier_pct}%)</span></td>
+            </tr>`).join('')}
+        </tbody>`;
+      renderScalingTable();
+      renderExplorerTable();
+    }
+
+    function setScalingMode(mode, btn) {
+      scalingMode = mode;
+      document.querySelectorAll('.scale-btn').forEach(b => {
+        b.className = 'scale-btn px-2.5 py-1 rounded-md text-navy-700 font-semibold cursor-pointer';
+      });
+      btn.className = 'scale-btn px-2.5 py-1 rounded-md bg-white text-navy-950 font-bold shadow-xs cursor-pointer';
+      renderScalingTable();
+    }
+
+    function renderScalingTable() {
+      const ds = DM.descriptive_stats;
+      const keys = ds.scaling_preview_keys;
+      const labels = ds.scaling_preview_features;
+      document.getElementById('scaling-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200">
+            <th class="p-2 text-left">ID</th>
+            <th class="p-2 text-left">Class</th>
+            ${labels.map(l => `<th class="p-2 text-right">${l.split(' ')[0]}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${ds.scaling_preview.map(r => `
+            <tr class="hover:bg-navy-50/70">
+              <td class="p-2 text-navy-500">#${r.record_id}</td>
+              <td class="p-2 font-bold text-navy-900">${r.class_label}</td>
+              ${keys.map(k => `<td class="p-2 text-right ${scalingMode === 'zscore' && Math.abs(r[scalingMode][k]) > 1.5 ? 'text-navy-800 font-bold' : ''}">${r[scalingMode][k]}</td>`).join('')}
+            </tr>`).join('')}
+        </tbody>`;
+    }
+
+    function renderEdaFeatureChart() {
+      const idx = parseInt(document.getElementById('eda-feature-select').value || '0', 10);
+      const feat = DM.descriptive_stats.features[idx];
+      renderBarChart('chart-eda-feature', DM.meta.classes, feat.class_means, CLASS_COLORS);
+    }
+
+    function renderExplorerTable() {
+      const filter = document.getElementById('explorer-class-filter').value;
+      const rows = DM.explorer_rows.filter(r => filter === 'ALL' || r.class_label === filter);
+      const showCols = ['rms_energy', 'peak_amplitude', 'crest_factor', 'waveform_kurtosis', 'spectral_centroid', 'spectral_flatness', 'energy_high_6500hz', 'click_count', 'ici_mean', 'burst_temporal_ratio', 'frame_energy_variance'];
+      document.getElementById('explorer-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200 sticky top-0">
+            <th class="p-1.5 text-left">ID</th>
+            <th class="p-1.5 text-left">Class</th>
+            ${showCols.map(c => `<th class="p-1.5 text-right">${c}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${rows.map(r => `
+            <tr class="hover:bg-navy-50">
+              <td class="p-1.5 text-navy-500">#${r.record_id}</td>
+              <td class="p-1.5 font-bold text-navy-900">${r.class_label}</td>
+              ${showCols.map(c => `<td class="p-1.5 text-right">${r[c]}</td>`).join('')}
+            </tr>`).join('')}
+        </tbody>`;
+    }
+
+    function renderFeatureSelectionAndCorr() {
+      const c = DM.correlation;
+      document.getElementById('corr-collinear-note').textContent =
+        `${c.collinear_pairs_ge_085} feature pairs exceed |r| ≥ 0.85 collinearity threshold • Hover any cell`;
+
+      const pairRow = (p, neg) => `
+        <div class="flex items-center justify-between p-2 rounded-lg ${neg ? 'bg-rose-50 border border-rose-100' : 'bg-navy-50 border border-navy-100'}">
+          <span class="truncate pr-2 text-navy-900">${p.feature_a} &harr; ${p.feature_b}</span>
+          <span class="font-bold ${neg ? 'text-rose-700' : 'text-navy-900'} shrink-0">r = ${p.r.toFixed(3)}</span>
+        </div>`;
+      document.getElementById('corr-pos-list').innerHTML = c.top_positive.slice(0, 5).map(p => pairRow(p, false)).join('');
+      document.getElementById('corr-neg-list').innerHTML = c.top_negative.slice(0, 5).map(p => pairRow(p, true)).join('');
+
+      // Feature selection table
+      document.getElementById('feature-selection-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200 sticky top-0">
+            <th class="p-2 text-center">Rank</th>
+            <th class="p-2 text-left">Feature</th>
+            <th class="p-2 text-left">Domain</th>
+            <th class="p-2 text-right">RF Gini %</th>
+            <th class="p-2 text-right">ANOVA F</th>
+            <th class="p-2 text-right">p-value</th>
+            <th class="p-2 text-right">Mutual Info</th>
+            <th class="p-2 text-left w-36">Composite Score</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${DM.feature_selection.map(f => `
+            <tr class="hover:bg-navy-50/70">
+              <td class="p-2 text-center font-bold text-navy-800">#${f.rank}</td>
+              <td class="p-2 font-semibold text-navy-950">${f.label}</td>
+              <td class="p-2 text-navy-600">${f.domain}</td>
+              <td class="p-2 text-right font-semibold">${f.rf_importance_pct}%</td>
+              <td class="p-2 text-right">${f.anova_f_score}</td>
+              <td class="p-2 text-right text-navy-500">${f.anova_p_value}</td>
+              <td class="p-2 text-right">${f.mutual_info}</td>
+              <td class="p-2">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 h-2 bg-navy-100 rounded-full overflow-hidden"><div class="h-full bg-navy-700 rounded-full" style="width:${f.composite_score}%"></div></div>
+                  <span class="w-9 text-right font-bold text-navy-900">${f.composite_score}</span>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>`;
+
+      // PCA Summary & Loadings
+      const p = DM.pca;
+      document.getElementById('pca-summary-subtitle').textContent =
+        `PC1 (${p.pc1_variance_pct}%) + PC2 (${p.pc2_variance_pct}%) capture ${(p.pc1_variance_pct + p.pc2_variance_pct).toFixed(2)}% variance in 2D`;
+      document.getElementById('pca-badges').innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-navy-100 text-navy-900 font-bold border border-navy-200">90% var: ${p.pcs_for_90_pct} PCs</span>
+        <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 font-bold border border-sky-200">95% var: ${p.pcs_for_95_pct} PCs</span>`;
+      const loadRow = l => `
+        <div class="flex justify-between p-1.5 rounded-lg bg-navy-50 border border-navy-100">
+          <span class="text-navy-900 truncate">${l.feature}</span>
+          <span class="font-bold ${l.loading >= 0 ? 'text-navy-800' : 'text-rose-700'}">${l.loading >= 0 ? '+' : ''}${l.loading.toFixed(3)}</span>
+        </div>`;
+      document.getElementById('pca-pc1-loadings').innerHTML = p.pc1_loadings.map(loadRow).join('');
+      document.getElementById('pca-pc2-loadings').innerHTML = p.pc2_loadings.map(loadRow).join('');
+    }
+
+    function drawCorrHeatmap() {
+      const canvas = document.getElementById('chart-corr-matrix');
+      if (!canvas || !DM) return;
+      const c = DM.correlation;
+      const n = c.matrix.length;
+      const size = Math.min(500, Math.max(380, canvas.parentElement.parentElement.clientWidth - 16));
+      const padL = 78, padB = 78;
+      const cell = Math.floor((size - padL) / n);
+      const totalW = padL + cell * n;
+      const totalH = cell * n + padB;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = totalW * dpr;
+      canvas.height = totalH * dpr;
+      canvas.style.width = totalW + 'px';
+      canvas.style.height = totalH + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, totalW, totalH);
+
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const r = c.matrix[i][j];
+          if (r >= 0) {
+            const t = Math.min(1, r);
+            ctx.fillStyle = `rgb(${Math.round(245 - t * 223)}, ${Math.round(248 - t * 191)}, ${Math.round(252 - t * 153)})`;
+          } else {
+            const t = Math.min(1, -r);
+            ctx.fillStyle = `rgb(${Math.round(248 - t * 23)}, ${Math.round(245 - t * 216)}, ${Math.round(245 - t * 173)})`;
+          }
+          ctx.fillRect(padL + j * cell, i * cell, cell, cell);
+        }
+      }
+
+      // Axis labels (shortened)
+      ctx.fillStyle = '#334155';
+      ctx.font = '8.5px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      for (let i = 0; i < n; i++) {
+        const s = c.keys[i].replace('energy_', 'e_').replace('waveform_', 'w_').replace('spectral_', 'sp_').slice(0, 11);
+        ctx.fillText(s, padL - 4, i * cell + cell * 0.72);
+      }
+      ctx.textAlign = 'right';
+      for (let j = 0; j < n; j++) {
+        const s = c.keys[j].replace('energy_', 'e_').replace('waveform_', 'w_').replace('spectral_', 'sp_').slice(0, 11);
+        ctx.save();
+        ctx.translate(padL + j * cell + cell * 0.65, n * cell + 5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(s, 0, 0);
+        ctx.restore();
+      }
+
+      canvas.onmousemove = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const j = Math.floor((mx - padL) / cell);
+        const i = Math.floor(my / cell);
+        if (i >= 0 && i < n && j >= 0 && j < n) {
+          document.getElementById('corr-tooltip').textContent = `${c.keys[i]} vs ${c.keys[j]}: r = ${c.matrix[i][j].toFixed(3)}`;
+        }
+      };
+    }
+
+    function drawPcaScree() {
+      const canvas = document.getElementById('chart-pca-scree');
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const scree = DM.pca.scree.slice(0, 12);
+      const padL = 42, padR = 16, padT = 18, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.strokeStyle = '#e1ecf7'; ctx.fillStyle = '#475569';
+      ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'right';
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + plotH - (plotH * g / 4);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText((g * 25) + '%', padL - 6, y + 3);
+      }
+
+      // 90% dashed threshold
+      const y90 = padT + plotH - plotH * 0.90;
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padL, y90); ctx.lineTo(w - padR, y90); ctx.stroke();
+      ctx.fillStyle = '#b45309'; ctx.textAlign = 'right'; ctx.fillText('90%', w - padR - 2, y90 - 4);
+      ctx.restore();
+
+      const slot = plotW / scree.length;
+      const barW = Math.min(28, slot * 0.56);
+      scree.forEach((s, i) => {
+        const x = padL + i * slot + (slot - barW) / 2;
+        const bh = (s.variance_pct / 100) * plotH;
+        ctx.fillStyle = '#3b7ebd';
+        ctx.fillRect(x, padT + plotH - bh, barW, bh);
+        ctx.fillStyle = '#334155'; ctx.textAlign = 'center';
+        ctx.fillText(s.pc, x + barW / 2, h - 10);
+      });
+
+      // Cumulative line
+      ctx.strokeStyle = '#0f2440'; ctx.lineWidth = 2.4; ctx.beginPath();
+      scree.forEach((s, i) => {
+        const x = padL + i * slot + slot / 2;
+        const y = padT + plotH - (s.cumulative_pct / 100) * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      scree.forEach((s, i) => {
+        const x = padL + i * slot + slot / 2;
+        const y = padT + plotH - (s.cumulative_pct / 100) * plotH;
+        ctx.fillStyle = '#0f2440'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function renderClassificationSection() {
+      const models = DM.classification.models;
+      document.getElementById('models-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200">
+            <th class="p-2.5 text-left">Classifier</th>
+            <th class="p-2.5 text-right">5-Fold CV Acc</th>
+            <th class="p-2.5 text-right">Macro Prec</th>
+            <th class="p-2.5 text-right">Macro Recall</th>
+            <th class="p-2.5 text-right">Macro F1</th>
+            <th class="p-2.5 text-right">Weighted F1</th>
+            <th class="p-2.5 text-right">Eval Time</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${models.map((m, i) => `
+            <tr onclick="selectModel(${i})" class="cursor-pointer transition-colors ${i === selectedModelIdx ? 'bg-navy-100/90 font-bold' : 'hover:bg-navy-50'}">
+              <td class="p-2.5">
+                <div class="text-navy-950 font-sans font-bold flex items-center gap-2">
+                  <span>${m.name}</span>
+                  ${m.is_deployed ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 font-mono">DEPLOYED</span>' : ''}
+                </div>
+                <div class="text-[10px] text-navy-500 font-sans font-normal">${m.description}</div>
+              </td>
+              <td class="p-2.5 text-right text-navy-950">${m.cv_accuracy}% <span class="text-navy-500 font-normal">(±${m.cv_std}%)</span></td>
+              <td class="p-2.5 text-right">${m.macro_precision}%</td>
+              <td class="p-2.5 text-right">${m.macro_recall}%</td>
+              <td class="p-2.5 text-right">${m.macro_f1}%</td>
+              <td class="p-2.5 text-right">${m.weighted_f1}%</td>
+              <td class="p-2.5 text-right text-navy-600">${m.eval_time_sec}s</td>
+            </tr>`).join('')}
+        </tbody>`;
+
+      const m = models[selectedModelIdx];
+      document.getElementById('cm-title').textContent = `5×5 Confusion Matrix — ${m.name}`;
+      document.getElementById('cm-acc-badge').textContent = `${m.cv_accuracy}% CV`;
+
+      const maxCell = Math.max(...m.confusion_matrix.flat(), 1);
+      const cls = DM.meta.classes;
+      document.getElementById('cm-container').innerHTML = `
+        <table class="w-full text-xs font-mono border-collapse text-center">
+          <thead>
+            <tr class="bg-navy-50 text-navy-700 border-b border-navy-200">
+              <th class="p-2 text-left">Actual \\ Pred</th>
+              ${cls.map(c => `<th class="p-2">${c}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-navy-100">
+            ${m.confusion_matrix.map((row, ri) => `
+              <tr>
+                <td class="p-2 text-left font-bold text-navy-800">${cls[ri]}</td>
+                ${row.map((val, ci) => {
+                  const t = val / maxCell;
+                  const bg = ri === ci
+                    ? `rgba(28, 77, 133, ${0.14 + t * 0.72})`
+                    : (val > 0 ? `rgba(225, 29, 72, ${0.06 + t * 0.4})` : '#ffffff');
+                  const fg = (ri === ci && t > 0.45) ? '#ffffff' : '#081424';
+                  return `<td class="p-2 font-bold border border-navy-100" style="background:${bg};color:${fg}">${val.toLocaleString()}</td>`;
+                }).join('')}
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+
+      document.getElementById('per-class-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200">
+            <th class="p-2 text-left">Class</th>
+            <th class="p-2 text-right">Precision</th>
+            <th class="p-2 text-right">Recall</th>
+            <th class="p-2 text-right">F1-Score</th>
+            <th class="p-2 text-right">Support</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${m.per_class.map(pc => `
+            <tr>
+              <td class="p-2 font-bold text-navy-900">${pc.label}</td>
+              <td class="p-2 text-right">${pc.precision}%</td>
+              <td class="p-2 text-right">${pc.recall}%</td>
+              <td class="p-2 text-right font-bold text-navy-950">${pc.f1}%</td>
+              <td class="p-2 text-right text-navy-500">${pc.support.toLocaleString()}</td>
+            </tr>`).join('')}
+        </tbody>`;
+
+      document.getElementById('fold-scores-grid').innerHTML = m.fold_scores.map((s, fi) => `
+        <div class="p-2 rounded-lg bg-navy-50 border border-navy-200">
+          <div class="text-[9px] text-navy-500 font-bold">FOLD ${fi + 1}</div>
+          <div class="font-bold text-navy-950">${s}%</div>
+        </div>`).join('');
+
+      // CART rules
+      const dt = DM.classification.decision_tree_rules;
+      document.getElementById('cart-subtitle').textContent =
+        `Depth=${dt.depth} • 5-Fold CV Accuracy: ${dt.cv_accuracy}% • ${dt.rules.length} leaf classification rules`;
+      document.getElementById('cart-rules-list').innerHTML = dt.rules.slice(0, 10).map((r, i) => `
+        <div class="p-3 rounded-xl bg-navy-50/80 border border-navy-200 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-mono font-bold text-navy-500">RULE #${i + 1}</span>
+            <span class="px-2 py-0.5 rounded-full bg-navy-800 text-white font-bold text-[10px] font-mono">&rarr; ${r.predicted_class}</span>
+          </div>
+          <div class="text-[11px] font-mono text-navy-900 leading-relaxed">IF ${r.conditions.join(' AND ')}</div>
+          <div class="flex gap-3 text-[10px] font-mono text-navy-600 pt-1 border-t border-navy-200/70">
+            <span>Support: <strong>${r.support.toLocaleString()}</strong> (${r.support_pct}%)</span>
+            <span>Purity: <strong class="text-emerald-700">${r.purity_pct}%</strong></span>
+          </div>
+        </div>`).join('');
+      document.getElementById('raw-tree-box').textContent = dt.tree_text;
+
+      document.getElementById('roc-auc-legend').innerHTML = DM.classification.roc_curves.map((rc, i) => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-navy-50 border border-navy-200">
+          <span class="w-2 h-2 rounded-full" style="background:${CLASS_COLORS[i]}"></span>
+          <span>${rc.label}: <strong>${rc.auc.toFixed(3)}</strong></span>
+        </span>`).join('');
+    }
+
+    function selectModel(idx) {
+      selectedModelIdx = idx;
+      renderClassificationSection();
+    }
+
+    function drawRocCurves() {
+      const canvas = document.getElementById('chart-roc');
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const padL = 36, padR = 14, padT = 14, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.strokeStyle = '#e1ecf7'; ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + plotH - plotH * g / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      }
+      // Random baseline
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(w - padR, padT); ctx.stroke(); ctx.restore();
+
+      DM.classification.roc_curves.forEach((rc, i) => {
+        ctx.strokeStyle = CLASS_COLORS[i]; ctx.lineWidth = 2; ctx.beginPath();
+        rc.points.forEach(([fp, tp], idx) => {
+          const x = padL + fp * plotW;
+          const y = padT + plotH - tp * plotH;
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#475569'; ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center'; ctx.fillText('False Positive Rate (FPR)', padL + plotW / 2, h - 8);
+      ctx.textAlign = 'right'; ctx.fillText('1.0', padL - 4, padT + 4); ctx.fillText('0.0', padL - 4, padT + plotH + 3);
+    }
+
+    function renderClusteringSection() {
+      const cl = DM.clustering;
+      const card = (obj, badge) => `
+        <div class="bg-white rounded-2xl border border-navy-200 p-4 shadow-card space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-navy-950">${obj.method}</h4>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-navy-100 text-navy-800 font-mono font-bold">${badge}</span>
+          </div>
+          <div class="grid grid-cols-5 gap-2 text-center font-mono">
+            <div class="p-2 rounded-lg bg-navy-50 border border-navy-100"><div class="text-[9px] text-navy-500 font-bold">SILHOUETTE</div><div class="text-sm font-bold text-navy-950">${obj.silhouette}</div></div>
+            <div class="p-2 rounded-lg bg-navy-50 border border-navy-100"><div class="text-[9px] text-navy-500 font-bold">DBI</div><div class="text-sm font-bold text-navy-950">${obj.davies_bouldin}</div></div>
+            <div class="p-2 rounded-lg bg-navy-50 border border-navy-100"><div class="text-[9px] text-navy-500 font-bold">ARI</div><div class="text-sm font-bold text-navy-950">${obj.ari}</div></div>
+            <div class="p-2 rounded-lg bg-navy-50 border border-navy-100"><div class="text-[9px] text-navy-500 font-bold">NMI</div><div class="text-sm font-bold text-navy-950">${obj.nmi}</div></div>
+            <div class="p-2 rounded-lg bg-navy-50 border border-navy-100"><div class="text-[9px] text-navy-500 font-bold">PURITY</div><div class="text-sm font-bold text-emerald-700">${obj.purity_pct}%</div></div>
+          </div>
+        </div>`;
+      document.getElementById('clustering-compare-cards').innerHTML =
+        card(cl.kmeans_k5, 'Partitioning') + card(cl.hierarchical_k5, 'Hierarchical');
+
+      const cls = DM.meta.classes;
+      document.getElementById('contingency-container').innerHTML = `
+        <table class="w-full text-[11px] font-mono border-collapse text-center">
+          <thead>
+            <tr class="bg-navy-50 text-navy-700 border-b border-navy-200">
+              <th class="p-1.5 text-left">Cluster</th>
+              ${cls.map(c => `<th class="p-1.5">${c.slice(0, 4)}</th>`).join('')}
+              <th class="p-1.5 text-right">Purity</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-navy-100">
+            ${cl.contingency.map(r => `
+              <tr>
+                <td class="p-1.5 text-left font-bold text-navy-900">${r.cluster}</td>
+                ${r.counts.map(v => `<td class="p-1.5 ${v === Math.max(...r.counts) ? 'bg-navy-100 font-bold text-navy-950' : 'text-navy-600'}">${v}</td>`).join('')}
+                <td class="p-1.5 text-right font-bold text-emerald-700">${r.purity_pct}%</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+
+      document.getElementById('cluster-profiles-list').innerHTML = cl.profiles.map((p, i) => `
+        <div class="p-2 rounded-lg bg-navy-50 border border-navy-100">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-navy-950 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${CLUSTER_COLORS[i]}"></span>${p.cluster} (n=${p.size})</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-navy-200">Dom: ${p.dominant_class}</span>
+          </div>
+          <div class="flex flex-wrap gap-1 font-mono text-[10px]">
+            ${p.traits.map(t => `<span class="px-1.5 py-0.5 rounded bg-white border border-navy-200 ${t.z_score > 0 ? 'text-navy-900' : 'text-rose-700'}">${t.feature.split(' ')[0]} ${t.z_score >= 0 ? '+' : ''}${t.z_score}</span>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+
+    function setScatterMode(mode, btn) {
+      scatterMode = mode;
+      document.querySelectorAll('.scat-btn').forEach(b => {
+        b.className = 'scat-btn px-2.5 py-1 rounded-md text-navy-700 font-semibold cursor-pointer';
+      });
+      btn.className = 'scat-btn px-2.5 py-1 rounded-md bg-white text-navy-950 font-bold shadow-xs cursor-pointer';
+      drawPcaScatter();
+    }
+
+    function drawPcaScatter() {
+      const canvas = document.getElementById('chart-pca-scatter');
+      if (!canvas) return;
+      const { ctx, w, h } = setupCanvas(canvas);
+      const pts = DM.scatter_points;
+      const pad = 28;
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const xMin = Math.min(...xs), xMax = Math.max(...xs);
+      const yMin = Math.min(...ys), yMax = Math.max(...ys);
+
+      // Axes
+      ctx.strokeStyle = '#e1ecf7'; ctx.lineWidth = 1;
+      const ox = pad + ((0 - xMin) / (xMax - xMin)) * (w - 2 * pad);
+      const oy = h - pad - ((0 - yMin) / (yMax - yMin)) * (h - 2 * pad);
+      ctx.beginPath(); ctx.moveTo(pad, oy); ctx.lineTo(w - pad, oy); ctx.moveTo(ox, pad); ctx.lineTo(ox, h - pad); ctx.stroke();
+
+      pts.forEach(p => {
+        const px = pad + ((p.x - xMin) / (xMax - xMin)) * (w - 2 * pad);
+        const py = h - pad - ((p.y - yMin) / (yMax - yMin)) * (h - 2 * pad);
+        let col = CLASS_COLORS[p.cls];
+        let rad = 3.2;
+        if (scatterMode === 'cluster') col = CLUSTER_COLORS[p.cluster];
+        else if (scatterMode === 'anom') { col = p.anom ? '#e11d48' : 'rgba(59, 126, 189, 0.35)'; rad = p.anom ? 5.2 : 2.6; }
+        ctx.fillStyle = col;
+        ctx.globalAlpha = scatterMode === 'anom' ? 1.0 : 0.78;
+        ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1.0;
+
+      ctx.fillStyle = '#475569'; ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center'; ctx.fillText(`PC1 (${DM.pca.pc1_variance_pct}% var)`, w / 2, h - 8);
+      ctx.textAlign = 'left'; ctx.fillText(`PC2 (${DM.pca.pc2_variance_pct}%)`, 8, 16);
+
+      const leg = document.getElementById('scatter-legend');
+      if (scatterMode === 'cls') {
+        leg.innerHTML = DM.meta.classes.map((c, i) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-navy-50 border border-navy-200"><span class="w-2.5 h-2.5 rounded-full" style="background:${CLASS_COLORS[i]}"></span>${c}</span>`).join('');
+      } else if (scatterMode === 'cluster') {
+        leg.innerHTML = [0,1,2,3,4].map(i => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-navy-50 border border-navy-200"><span class="w-2.5 h-2.5 rounded-full" style="background:${CLUSTER_COLORS[i]}"></span>Cluster ${i}</span>`).join('');
+      } else {
+        leg.innerHTML = `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-navy-50 border border-navy-200"><span class="w-2.5 h-2.5 rounded-full bg-navy-400"></span>Normal</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>Isolation Forest Anomaly</span>`;
+      }
+    }
+
+    function renderAprioriSection() {
+      const ap = DM.apriori;
+      document.getElementById('apriori-subtitle').textContent =
+        `Min Support: ${ap.min_support_pct}% • Min Confidence: ${ap.min_confidence_pct}% • Min Lift: ${ap.min_lift} • Top non-redundant acoustic attributes`;
+      document.getElementById('apriori-kpis').innerHTML = [
+        ['Itemsets', ap.frequent_itemsets_total],
+        ['Class Rules', ap.class_rules_total],
+        ['Feature Rules', ap.feature_rules_total],
+      ].map(([k, v]) => `
+        <div class="px-3 py-2 rounded-xl bg-navy-50 border border-navy-200">
+          <div class="text-[9px] text-navy-500 font-bold uppercase">${k}</div>
+          <div class="text-base font-extrabold text-navy-950">${v}</div>
+        </div>`).join('');
+
+      const maxCnt = Math.max(...ap.itemsets_by_size.map(x => x.count), 1);
+      document.getElementById('itemset-funnel').innerHTML = ap.itemsets_by_size.map(x => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-mono"><span class="font-bold text-navy-900">L${x.size} (${x.size}-Itemsets)</span><span class="text-navy-700">${x.count}</span></div>
+          <div class="w-full h-3 rounded-full bg-navy-100 overflow-hidden"><div class="h-full bg-navy-700 rounded-full" style="width:${(x.count / maxCnt * 100).toFixed(1)}%"></div></div>
+        </div>`).join('');
+
+      document.getElementById('binning-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200">
+            <th class="p-2 text-left">Attribute</th>
+            <th class="p-2 text-left">Item Key</th>
+            <th class="p-2 text-left">Low</th>
+            <th class="p-2 text-left">Med</th>
+            <th class="p-2 text-left">High</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${ap.binning_summary.map(b => `
+            <tr>
+              <td class="p-2 font-semibold text-navy-950">${b.feature}</td>
+              <td class="p-2 text-navy-700">${b.item_prefix}</td>
+              <td class="p-2 text-navy-600">${b.low}</td>
+              <td class="p-2 text-navy-600">${b.med}</td>
+              <td class="p-2 text-navy-600">${b.high}</td>
+            </tr>`).join('')}
+        </tbody>`;
+      renderAprioriTable();
+    }
+
+    function setRuleMode(mode, btn) {
+      ruleMode = mode;
+      document.querySelectorAll('.rule-btn').forEach(b => {
+        b.className = 'rule-btn px-3 py-1 rounded-md text-navy-700 font-semibold cursor-pointer';
+      });
+      btn.className = 'rule-btn px-3 py-1 rounded-md bg-white text-navy-950 font-bold shadow-xs cursor-pointer';
+      document.getElementById('rule-class-filter').classList.toggle('hidden', mode !== 'class');
+      renderAprioriTable();
+    }
+
+    function renderAprioriTable() {
+      const minLift = parseFloat(document.getElementById('min-lift-slider').value || '1.25');
+      const clsFilter = document.getElementById('rule-class-filter').value;
+      let rules = ruleMode === 'class' ? DM.apriori.class_rules : DM.apriori.feature_rules;
+      rules = rules.filter(r => r.lift >= minLift && (ruleMode !== 'class' || clsFilter === 'ALL' || r.consequent === clsFilter));
+
+      document.getElementById('apriori-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200 sticky top-0">
+            <th class="p-2.5 text-left">Antecedent (IF)</th>
+            <th class="p-2.5 text-left">Consequent (THEN)</th>
+            <th class="p-2.5 text-right">Support</th>
+            <th class="p-2.5 text-right">Confidence</th>
+            <th class="p-2.5 text-right">Lift</th>
+            <th class="p-2.5 text-right">Conviction</th>
+            <th class="p-2.5 text-right">Records</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${rules.length === 0 ? '<tr><td colspan="7" class="p-6 text-center text-navy-500">No rules match the current filter. Try lowering Min Lift.</td></tr>' :
+            rules.map(r => `
+              <tr class="hover:bg-navy-50/70">
+                <td class="p-2.5">${r.antecedent.map(a => `<span class="inline-block mr-1 mb-0.5 px-2 py-0.5 rounded bg-navy-50 border border-navy-200 text-navy-900">${a}</span>`).join('')}</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded ${r.consequent.startsWith('Class=') ? 'bg-navy-800 text-white' : 'bg-sky-100 text-sky-900 border border-sky-200'} font-bold">${r.consequent}</span></td>
+                <td class="p-2.5 text-right">${r.support_pct}%</td>
+                <td class="p-2.5 text-right font-bold text-emerald-700">${r.confidence_pct}%</td>
+                <td class="p-2.5 text-right font-bold text-navy-950">${r.lift}×</td>
+                <td class="p-2.5 text-right text-navy-600">${r.conviction}</td>
+                <td class="p-2.5 text-right text-navy-500">${r.count.toLocaleString()}</td>
+              </tr>`).join('')}
+        </tbody>`;
+    }
+
+    function renderAnomaliesSection() {
+      const an = DM.anomalies;
+      document.getElementById('anom-kpis').innerHTML = [
+        ['Algorithm', 'Isolation Forest', '120 Trees • cont=5%'],
+        ['Total Anomalies', an.total_anomalies.toLocaleString(), `Out of ${an.total_records.toLocaleString()} records`],
+        ['Anomaly Rate', `${an.anomaly_rate_pct}%`, `Threshold: ${an.threshold}`],
+        ['Score Range', `${an.min_score}`, `to ${an.max_score} (mean ${an.mean_score})`],
+      ].map(([k, v, s]) => `
+        <div class="bg-white rounded-2xl border border-navy-200 p-4 shadow-card text-center">
+          <div class="text-[10px] uppercase font-bold text-navy-600 tracking-wider">${k}</div>
+          <div class="text-xl font-extrabold text-navy-950 font-mono mt-0.5">${v}</div>
+          <div class="text-[10px] text-navy-500 font-mono">${s}</div>
+        </div>`).join('');
+
+      document.getElementById('top-anoms-table').innerHTML = `
+        <thead>
+          <tr class="bg-navy-50 text-navy-700 border-b border-navy-200">
+            <th class="p-2.5 text-left">Record ID</th>
+            <th class="p-2.5 text-left">True Class</th>
+            <th class="p-2.5 text-right">Anomaly Score</th>
+            <th class="p-2.5 text-left">Top Distinguishing Z-Score Drivers</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-navy-100">
+          ${an.top_anomalies.map(a => `
+            <tr class="hover:bg-rose-50/40">
+              <td class="p-2.5 text-navy-600">#${a.record_id}</td>
+              <td class="p-2.5 font-bold text-navy-950">${a.class_label}</td>
+              <td class="p-2.5 text-right font-bold text-rose-700">${a.score}</td>
+              <td class="p-2.5">${a.top_drivers.map(d => `<span class="inline-block mr-1 mb-0.5 px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-900 text-[10px]">${d}</span>`).join('')}</td>
+            </tr>`).join('')}
+        </tbody>`;
+    }
+
+    function renderStageCharts(idx) {
+      if (!DM) return;
+      if (idx === 0) {
+        const dist = DM.overview.class_distribution;
+        renderBarChart('chart-class-dist', dist.map(d => d.label), dist.map(d => d.count), CLASS_COLORS, '', 1450);
+      } else if (idx === 1) {
+        renderEdaFeatureChart();
+      } else if (idx === 2) {
+        drawCorrHeatmap();
+        drawPcaScree();
+      } else if (idx === 3) {
+        const ms = DM.classification.models;
+        renderBarChart('chart-model-compare',
+          ['RF (Dep)', 'KNN', 'LogReg', 'SVM', 'CART', 'NaiveB'],
+          ms.map(m => m.cv_accuracy),
+          ms.map(m => m.is_deployed ? '#1c4d85' : '#689ece'),
+          '%', 100);
+        drawRocCurves();
+      } else if (idx === 4) {
+        const el = DM.clustering.elbow_curve;
+        renderLineChart('chart-elbow', el.map(e => `k=${e.k}`), [{ values: el.map(e => e.inertia), color: '#1c4d85' }]);
+        renderLineChart('chart-silhouette', el.map(e => `k=${e.k}`), [
+          { values: el.map(e => e.silhouette), color: '#059669' },
+          { values: el.map(e => e.davies_bouldin), color: '#d97706' }
+        ], '', 0, 1.3);
+        drawPcaScatter();
+      } else if (idx === 6) {
+        const hist = DM.anomalies.histogram;
+        renderBarChart('chart-anom-hist', hist.map(x => x.label), hist.map(x => x.count),
+          hist.map(x => x.is_outlier_region ? '#e11d48' : '#3b7ebd'));
+        const pc = DM.anomalies.per_class;
+        renderBarChart('chart-anom-class', pc.map(x => x.label), pc.map(x => x.rate_pct), CLASS_COLORS, '%');
+      }
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('/api/data-mining');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        DM = await res.json();
+        document.getElementById('dm-loading').classList.add('hidden');
+        document.getElementById('dm-content').classList.remove('hidden');
+
+        renderOverview();
+        populateEdaControls();
+        renderFeatureSelectionAndCorr();
+        renderClassificationSection();
+        renderClusteringSection();
+        renderAprioriSection();
+        renderAnomaliesSection();
+        goToStage(0);
+      } catch (err) {
+        document.getElementById('dm-loading').classList.add('hidden');
+        const eb = document.getElementById('dm-error');
+        eb.textContent = 'Failed to load Data Mining report: ' + err.message;
+        eb.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (DM) renderStageCharts(currentStage);
+    });
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

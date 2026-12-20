@@ -45,11 +45,10 @@ The system comes pre-configured with user accounts stored in SQLite (`demo/users
 
 | Role | Username / Email | Password | Access Level |
 | :--- | :--- | :--- | :--- |
-| **Botany Administrator** | `botany` *(or `botany@nanstack.tech`)* | **`nanstack`** | Full Administrator Access |
-| **Nanstack Administrator** | `admin` *(or `admin@nanstack.tech`)* | **`nanstack`** | Bio-Acoustic Lead |
-| **Plant Physiologist** | `researcher` *(or `researcher@nanstack.tech`)* | **`nanstack`** | Research & Diagnostics |
+| **CS Administrator** | `admin` *(or `admin@phytoecho.ai`)* | **`admin123`** | Full Administrator Access |
+| **Guest Viewer** | *Click **Continue as Guest*** | — | Temporary Session Access |
 
-> *Tip: On the landing page, the login inputs are pre-filled with **`botany`** / **`nanstack`**, or you can click **"Instant 1-Click Demo Login"** for immediate access.*
+> *Tip: Use **`admin`** / **`admin123`** for administrator sign-in, or click **"Continue as Guest"** on the login page for instant presentation access.*
 
 ---
 

@@ -6,16 +6,20 @@ Developed by Nanstack (nanstack.tech).
 """
 
 import os
+import io
+import csv
+import json
 import uuid
 import tempfile
 from datetime import timedelta
 from functools import wraps
 from flask import (
-    Flask, render_template, request, jsonify, 
+    Flask, render_template, request, jsonify, Response,
     send_from_directory, redirect, url_for, session
 )
 from werkzeug.utils import secure_filename
 from classifier import predict_audio, load_metrics, CLASSES, CLASS_KEYS
+from data_mining import load_data_mining_report, CACHE_PATH as DM_CACHE_PATH, FEATURE_NAMES as DM_FEATURE_NAMES, SHORT_CLASSES as DM_SHORT_CLASSES
 from db import (
     verify_user, get_user_by_id, 
     generate_reset_token, reset_password_with_token
@@ -101,7 +105,16 @@ def allowed_file(filename):
 
 
 def get_current_user():
-    """Returns currently authenticated user dict or None."""
+    """Returns currently authenticated user dict (including Guest session) or None."""
+    if session.get('is_guest'):
+        return {
+            'id': 'guest',
+            'username': 'guest',
+            'email': '',
+            'full_name': session.get('user_name', 'Guest User'),
+            'role': session.get('user_role', 'Guest Viewer'),
+            'is_guest': True
+        }
     user_id = session.get('user_id')
     if user_id:
         return get_user_by_id(user_id)
@@ -115,6 +128,8 @@ def login_required(f):
     """
     @wraps(f)
     def decorated_function(*args, **kwargs):
+        if session.get('is_guest'):
+            return f(*args, **kwargs)
         user_id = session.get('user_id')
         if not user_id or not get_user_by_id(user_id):
             # API endpoint or JSON requested: return 401 Unauthorized
@@ -212,7 +227,7 @@ def landing():
     Public Welcome & Landing Page with Login Panel.
     If visitor is already authenticated, redirects directly to protected dashboard.
     """
-    if session.get('user_id') and get_user_by_id(session['user_id']):
+    if session.get('is_guest') or (session.get('user_id') and get_user_by_id(session['user_id'])):
         return redirect(url_for('dashboard'))
     counts = get_exact_audio_counts()
     metrics = load_metrics() or {}
@@ -337,6 +352,38 @@ def api_reset_password():
         return jsonify({"status": "error", "message": msg}), 400
         
     return jsonify({"status": "success", "message": msg})
+
+
+@app.route('/api/auth/guest', methods=['POST'])
+def api_guest_login():
+    """Starts a temporary guest session for presentation and exploration."""
+    session.clear()
+    session['user_id'] = 'guest'
+    session['is_guest'] = True
+    session['user_name'] = 'Guest User'
+    session['user_email'] = ''
+    session['user_role'] = 'Guest Viewer'
+    session.permanent = False
+    return jsonify({
+        "status": "success",
+        "message": "Signed in as Guest.",
+        "redirect": url_for('dashboard'),
+        "user": {"name": "Guest User", "role": "Guest Viewer", "is_guest": True}
+    })
+
+
+@app.route('/guest', methods=['GET'])
+def guest_login():
+    """Direct fallback guest sign-in route redirecting to the dashboard."""
+    session.clear()
+    session['user_id'] = 'guest'
+    session['is_guest'] = True
+    session['user_name'] = 'Guest User'
+    session['user_email'] = ''
+    session['user_role'] = 'Guest Viewer'
+    session.permanent = False
+    next_page = request.args.get('next') or url_for('dashboard')
+    return redirect(next_page)
 
 
 @app.route('/logout')
@@ -465,6 +512,109 @@ def upload_and_analyze():
 def uploaded_file(filename):
     """Securely serves uploaded user audio files for authenticated sessions."""
     return send_from_directory(app.config['UPLOAD_FOLDER'], secure_filename(filename))
+
+
+# ============================================================================
+# DATA MINING & KDD ANALYTICS LAB ROUTES
+# ============================================================================
+
+@app.route('/data-mining')
+@login_required
+def data_mining_page():
+    """
+    Interactive Data Mining & KDD Lab showcasing all 7 CRISP-DM stages:
+    Preprocessing/EDA, Correlation & Feature Selection, PCA, Multi-Model Classification
+    & CART Rules, K-Means/Hierarchical Clustering, Apriori Association Rules,
+    and Isolation Forest Anomaly Detection.
+    """
+    user = get_current_user()
+    metrics = load_metrics() or {}
+    counts = get_exact_audio_counts()
+    metrics["total_samples"] = counts["total_voices"]
+    metrics["total_samples_display"] = counts["total_voices_str"]
+    metrics["curated_samples_display"] = counts["dataset_voices_str"]
+    dm = load_data_mining_report()
+    return render_template(
+        'data_mining.html',
+        dm_meta=(dm.get("meta") if dm else {}),
+        dm_overview=(dm.get("overview") if dm else {}),
+        model_metrics=metrics,
+        audio_counts=counts,
+        user=user
+    )
+
+
+@app.route('/api/data-mining')
+@login_required
+def api_data_mining():
+    """Returns the complete precomputed Data Mining & KDD report JSON."""
+    report = load_data_mining_report()
+    if not report:
+        return jsonify({
+            "status": "error",
+            "message": "Data mining report not found. Run python demo/data_mining.py to generate it."
+        }), 404
+    return jsonify(report)
+
+
+@app.route('/api/data-mining/export/json')
+@login_required
+def export_data_mining_json():
+    """Downloads the complete Data Mining report as a structured JSON file."""
+    report = load_data_mining_report()
+    if not report:
+        return jsonify({"status": "error", "message": "Report not found."}), 404
+    payload = json.dumps(report, indent=2)
+    return Response(
+        payload,
+        mimetype="application/json",
+        headers={"Content-Disposition": "attachment; filename=phytoecho_data_mining_report.json"}
+    )
+
+
+@app.route('/api/data-mining/export/csv')
+@login_required
+def export_data_mining_csv():
+    """
+    Exports the structured feature matrix as CSV for external tools (Weka, Orange, Excel, R).
+    Serves the full 6,000 x 22 matrix locally from features_cache.npz, or the representative
+    stratified sample embedded in data_mining_report.json in serverless cloud environments.
+    """
+    output = io.StringIO()
+    writer = csv.writer(output)
+    header = ["record_id", "class_id", "class_label"] + DM_FEATURE_NAMES
+    writer.writerow(header)
+
+    filename = "phytoecho_features_6000x22.csv"
+    if os.path.exists(DM_CACHE_PATH):
+        try:
+            import numpy as np
+            cdata = np.load(DM_CACHE_PATH)
+            X = cdata["X_feats"]
+            y = cdata["y_labels"]
+            for i in range(len(X)):
+                cid = int(y[i])
+                writer.writerow([i, cid, DM_SHORT_CLASSES[cid]] + [round(float(v), 6) for v in X[i]])
+        except Exception:
+            filename = "phytoecho_features_sample.csv"
+            report = load_data_mining_report() or {}
+            for row in report.get("explorer_rows", []):
+                lbl = row.get("class_label", "")
+                cid = DM_SHORT_CLASSES.index(lbl) if lbl in DM_SHORT_CLASSES else -1
+                writer.writerow([row.get("record_id", ""), cid, lbl] + [row.get(fn, "") for fn in DM_FEATURE_NAMES])
+    else:
+        filename = "phytoecho_features_sample.csv"
+        report = load_data_mining_report() or {}
+        for row in report.get("explorer_rows", []):
+            lbl = row.get("class_label", "")
+            cid = DM_SHORT_CLASSES.index(lbl) if lbl in DM_SHORT_CLASSES else -1
+            writer.writerow([row.get("record_id", ""), cid, lbl] + [row.get(fn, "") for fn in DM_FEATURE_NAMES])
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
 
 
 if __name__ == '__main__':
